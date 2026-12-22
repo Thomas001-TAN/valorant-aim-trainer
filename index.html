@@ -17,6 +17,7 @@
       --red: #ff4655;
       --red-dark: #d92e40;
       --green: #b7f36b;
+      --skin-accent: #ff4655;
     }
 
     * { box-sizing: border-box; }
@@ -101,13 +102,14 @@
     .loadout-heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
     .loadout-title { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
     .loadout-note { color: var(--muted); font-size: 11px; }
-    .weapon-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .weapon-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
     .weapon-button {
       display: flex;
-      align-items: center;
-      gap: 11px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
       min-width: 0;
-      padding: 11px 13px;
+      padding: 9px 10px;
       border: 1px solid var(--line);
       border-radius: 5px;
       background: var(--panel);
@@ -117,14 +119,34 @@
       transition: border-color .15s, background .15s, color .15s;
     }
     .weapon-button:hover:not(:disabled) { border-color: #555861; color: var(--text); }
-    .weapon-button[aria-pressed="true"] { border-color: var(--red); background: #241a1d; color: var(--text); }
+    .weapon-button[aria-pressed="true"] { border-color: var(--skin-accent); background: #241a1d; color: var(--text); }
     .weapon-button:disabled { cursor: default; opacity: .7; }
     .weapon-button:focus-visible, .reload-button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
     .weapon-icon { width: 43px; height: 25px; flex: 0 0 auto; color: #b6b8bf; }
-    .weapon-button[aria-pressed="true"] .weapon-icon { color: var(--red); }
+    .weapon-button[aria-pressed="true"] .weapon-icon { color: var(--skin-accent); }
     .weapon-icon path, .weapon-icon rect, .weapon-icon polygon, .weapon-icon circle { fill: currentColor; }
     .weapon-name { display: block; color: var(--text); font-size: 12px; font-weight: 800; line-height: 1.25; }
     .weapon-detail { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .skin-section { margin: 16px 0 17px; }
+    .skin-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .skin-button, .map-button {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .skin-button:hover:not(:disabled), .map-button:hover:not(:disabled) { color: var(--text); border-color: #555861; }
+    .skin-button[aria-pressed="true"], .map-button[aria-pressed="true"] { border-color: var(--skin-accent); color: var(--text); }
+    .skin-button:disabled, .map-button:disabled { cursor: default; opacity: .7; }
+    .skin-swatch { width: 12px; height: 12px; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 8px color-mix(in srgb, var(--swatch), transparent 50%); }
+    .map-list { display: flex; flex-wrap: wrap; gap: 7px; }
 
     .arena {
       position: relative;
@@ -142,6 +164,15 @@
       cursor: crosshair;
       user-select: none;
       touch-action: manipulation;
+    }
+    .arena[data-map="foundry"] {
+      background-image: linear-gradient(90deg, transparent 47%, rgb(255 70 85 / 8%) 47.2%, transparent 48%), repeating-linear-gradient(0deg, transparent 0 45px, rgb(255 255 255 / 4%) 46px 48px), radial-gradient(ellipse at 50% 40%, #342628, #1b1d21 75%);
+    }
+    .arena[data-map="skyport"] {
+      background-image: linear-gradient(35deg, transparent 47%, rgb(88 198 220 / 10%) 47.2%, transparent 47.6%), linear-gradient(145deg, transparent 58%, rgb(255 255 255 / 5%) 58.2%, transparent 58.8%), radial-gradient(ellipse at 72% 15%, #273643, #1b1d21 75%);
+    }
+    .arena[data-map="wilds"] {
+      background-image: repeating-linear-gradient(120deg, transparent 0 70px, rgb(153 204 130 / 5%) 71px 74px), radial-gradient(ellipse at 25% 80%, #29372a, #1b1d21 78%);
     }
     .arena::before, .arena::after {
       position: absolute;
@@ -176,22 +207,27 @@
       transform: translate(-50%, -50%);
       border: 0;
       border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 0 5px rgb(255 70 85 / 17%), 0 5px 16px rgb(0 0 0 / 35%);
+      background: transparent;
+      filter: drop-shadow(0 3px 8px rgb(0 0 0 / 60%));
       cursor: crosshair;
-      animation: target-in .13s ease-out;
+      animation: target-in .13s ease-out, bot-strafe var(--bot-speed, .9s) ease-in-out infinite alternate;
       touch-action: manipulation;
     }
-    .target::before, .target::after {
-      position: absolute;
-      content: "";
-      inset: 20%;
-      border: 1.5px solid rgb(255 255 255 / 72%);
-      border-radius: 50%;
-    }
-    .target::after { inset: 39%; background: white; border: 0; }
-    .target:hover { filter: brightness(1.13); }
+    .bot-art { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--skin-accent), transparent 24%)); }
+    .bot-shell { fill: #242831; stroke: var(--skin-accent); stroke-width: 2; stroke-linejoin: round; }
+    .bot-joint { fill: #17191e; stroke: #828791; stroke-width: 1.4; }
+    .bot-visor { fill: var(--skin-accent); }
+    .bot-detail { fill: #e8e9eb; opacity: .78; }
+    .target[data-bot-type="heavy"] .bot-body { transform: scaleX(1.15); transform-origin: 32px 42px; }
+    .target[data-bot-type="scout"] .bot-legs { transform: translateY(3px); }
+    .target[data-bot-type="drone"] .bot-legs, .target[data-bot-type="drone"] .bot-arms { display: none; }
+    .target[data-bot-type="drone"] .bot-body { transform: translateY(7px) scale(.88); transform-origin: center; }
+    .target:hover { filter: brightness(1.15) drop-shadow(0 3px 8px rgb(0 0 0 / 60%)); }
     @keyframes target-in { from { opacity: .4; scale: .68; } to { opacity: 1; scale: 1; } }
+    @keyframes bot-strafe { from { translate: -8px 0; } to { translate: 8px 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .target { animation: target-in .13s ease-out; }
+    }
 
     .weapon-hud {
       position: absolute;
@@ -257,9 +293,10 @@
       .mode-list { width: 100%; }
       .mode-button { flex: 1; padding-inline: 5px; }
       .mode-hint { align-self: flex-end; }
-      .weapon-list { grid-template-columns: repeat(2, 1fr); }
-      .weapon-button { padding: 9px; gap: 8px; }
-      .weapon-icon { width: 36px; }
+      .weapon-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .weapon-button { padding: 8px; }
+      .weapon-icon { width: 35px; }
+      .weapon-detail { white-space: normal; font-size: 9px; }
       .arena { height: 42vh; min-height: 270px; }
       .weapon-hud { right: 9px; bottom: 9px; gap: 8px; padding: 6px 8px; }
       .arena-bottom { align-items: flex-start; flex-direction: column-reverse; }
@@ -303,35 +340,55 @@
     <section class="loadout" aria-label="Choose a VALORANT weapon">
       <div class="loadout-heading">
         <span class="loadout-title">Choose your weapon</span>
-        <span class="loadout-note">Weapon fire rate and magazine size apply</span>
+        <span class="loadout-note">Training lineup · weapon-specific fire rates and magazines</span>
       </div>
-      <div class="weapon-list" role="group" aria-label="Weapons">
-        <button class="weapon-button" type="button" data-weapon="vandal" aria-pressed="true">
-          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M3 13h8l5-4h19l4 4h21v6H42l-5 3H25l-4-3h-8l-3 4H7l1-6H3z"/><path d="M25 21h9l-3 9h-5zM38 11l4-4h5l-3 6z"/><rect x="14" y="15" width="3" height="2" fill="#181a1d"/></svg>
-          <span><span class="weapon-name">Vandal</span><span class="weapon-detail">Rifle · 25 rounds</span></span>
-        </button>
-        <button class="weapon-button" type="button" data-weapon="phantom" aria-pressed="false">
-          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M3 13h12l4-4h18l5 4h18v6H42l-5 3H24l-4-3h-8l-3 4H7l1-6H3z"/><path d="M24 21h10l-3 9h-5zM42 11h7l3 2h7v4h-9l-4-2z"/><rect x="14" y="15" width="3" height="2" fill="#181a1d"/></svg>
-          <span><span class="weapon-name">Phantom</span><span class="weapon-detail">Rifle · 30 rounds</span></span>
-        </button>
-        <button class="weapon-button" type="button" data-weapon="sheriff" aria-pressed="false">
-          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M7 10h8l3 4h11l3-3h22l2 3h6v5H42l-3 3H27l-3-3h-9l-2 3H9l1-6H7z"/><path d="M16 14l4-3 4 3v5h-8zM27 21h10l-2 9h-7z"/></svg>
-          <span><span class="weapon-name">Sheriff</span><span class="weapon-detail">Sidearm · 6 rounds</span></span>
-        </button>
-        <button class="weapon-button" type="button" data-weapon="operator" aria-pressed="false">
-          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 14h10l3-3h10l4 2h31v5H39l-4 3H25l-4-3h-8l-4 4H6l2-6H2z"/><path d="M14 11V7h18v5h-4V9H17v4zM25 21h10l-3 9h-5z"/><circle cx="23" cy="15" r="3" fill="#181a1d"/></svg>
-          <span><span class="weapon-name">Operator</span><span class="weapon-detail">Sniper · 5 rounds</span></span>
-        </button>
+      <div class="weapon-list" id="weapon-list" role="group" aria-label="Weapons"></div>
+    </section>
+
+    <section class="skin-section" aria-label="Choose an original weapon finish">
+      <div class="loadout-heading">
+        <span class="loadout-title">Weapon finish</span>
+        <span class="loadout-note">Original colorways · not official game skins</span>
+      </div>
+      <div class="skin-list" id="skin-list" role="group" aria-label="Original weapon finishes"></div>
+    </section>
+
+    <section class="skin-section" aria-label="Choose an original training arena">
+      <div class="loadout-heading">
+        <span class="loadout-title">Training arena</span>
+        <span class="loadout-note">Original layouts</span>
+      </div>
+      <div class="map-list" role="group" aria-label="Training arenas">
+        <button class="map-button" type="button" data-map="foundry" aria-pressed="true">Ashen Foundry</button>
+        <button class="map-button" type="button" data-map="skyport" aria-pressed="false">Skyport</button>
+        <button class="map-button" type="button" data-map="wilds" aria-pressed="false">Verdant Wilds</button>
       </div>
     </section>
 
-    <section class="arena" id="arena" aria-label="Aim training area">
+    <section class="arena" id="arena" data-map="foundry" aria-label="Bot training arena">
       <div class="arena-prompt" id="prompt">
         <div class="prompt-icon" aria-hidden="true">◎</div>
         <div class="prompt-title">Ready when you are</div>
-        <div class="prompt-copy">Press start, then click each target as quickly as you can.</div>
+        <div class="prompt-copy">Strafing training bots · land your shots before the clock runs out.</div>
       </div>
-      <button class="target" id="target" type="button" aria-label="Aim target"></button>
+      <button class="target" id="target" type="button" aria-label="Training bot target">
+        <svg class="bot-art" viewBox="0 0 64 76" aria-hidden="true">
+          <g class="bot-body">
+            <path class="bot-shell" d="M23 4h18l7 8v14l-5 6v8H21v-8l-5-6V12z"/>
+            <path class="bot-visor" d="M20 17l4-5h16l4 5-3 5H23z"/>
+            <circle class="bot-detail" cx="27" cy="17" r="1.5"/><circle class="bot-detail" cx="37" cy="17" r="1.5"/>
+            <path class="bot-shell" d="M24 40h16l5 5v13H19V45z"/>
+            <path class="bot-detail" d="M29 44h6l2 8h-10z"/>
+          </g>
+          <g class="bot-arms">
+            <path class="bot-shell" d="M20 43l-7 4-4 12 5 2 7-10zM44 43l7 4 4 12-5 2-7-10z"/>
+          </g>
+          <g class="bot-legs">
+            <path class="bot-shell" d="M22 57h8l-2 13-5 4-6-2 3-7zM34 57h8l2 8 3 7-6 2-5-4z"/>
+          </g>
+          <circle class="bot-joint" cx="12" cy="60" r="3"/><circle class="bot-joint" cx="52" cy="60" r="3"/>
+        </svg>
+      </button>
       <div class="weapon-hud" aria-label="Ammunition">
         <span><span class="weapon-hud-label" id="hud-weapon">Vandal</span><br><span class="weapon-hud-label">Ammo</span></span>
         <span class="ammo-count"><span id="ammo">25</span><small> / <span id="magazine">25</span></small></span>
@@ -353,9 +410,38 @@
     (() => {
       const duration = 30;
       const modes = {
-        precision: { size: 28, label: "Precision", hint: "Small targets" },
-        standard: { size: 42, label: "Standard", hint: "Medium targets" },
-        reflex: { size: 58, label: "Reflex", hint: "Large targets" }
+        precision: { size: 52, label: "Precision", hint: "Small bots" },
+        standard: { size: 66, label: "Standard", hint: "Medium bots" },
+        reflex: { size: 82, label: "Reflex", hint: "Large bots" }
+      };
+      const weapons = {
+        classic: { name: "Classic", category: "Sidearm", magazine: 12, fireRate: 6.75, reloadMs: 2000 },
+        shorty: { name: "Shorty", category: "Sidearm", magazine: 2, fireRate: 3.3, reloadMs: 1800 },
+        frenzy: { name: "Frenzy", category: "Sidearm", magazine: 13, fireRate: 10, reloadMs: 1900 },
+        ghost: { name: "Ghost", category: "Sidearm", magazine: 15, fireRate: 6.75, reloadMs: 1900 },
+        sheriff: { name: "Sheriff", category: "Sidearm", magazine: 6, fireRate: 4, reloadMs: 2250 },
+        stinger: { name: "Stinger", category: "SMG", magazine: 20, fireRate: 16, reloadMs: 2250 },
+        spectre: { name: "Spectre", category: "SMG", magazine: 30, fireRate: 13.33, reloadMs: 2250 },
+        bucky: { name: "Bucky", category: "Shotgun", magazine: 5, fireRate: 1.1, reloadMs: 2500 },
+        judge: { name: "Judge", category: "Shotgun", magazine: 7, fireRate: 3.5, reloadMs: 2200 },
+        bulldog: { name: "Bulldog", category: "Rifle", magazine: 24, fireRate: 10, reloadMs: 2500 },
+        guardian: { name: "Guardian", category: "Rifle", magazine: 12, fireRate: 5.25, reloadMs: 2500 },
+        phantom: { name: "Phantom", category: "Rifle", magazine: 30, fireRate: 11, reloadMs: 2500 },
+        vandal: { name: "Vandal", category: "Rifle", magazine: 25, fireRate: 9.75, reloadMs: 2500 },
+        marshal: { name: "Marshal", category: "Sniper", magazine: 5, fireRate: 1.5, reloadMs: 2000 },
+        outlaw: { name: "Outlaw", category: "Sniper", magazine: 2, fireRate: 0.8, reloadMs: 2500 },
+        operator: { name: "Operator", category: "Sniper", magazine: 5, fireRate: 0.6, reloadMs: 3700 },
+        ares: { name: "Ares", category: "Machine gun", magazine: 50, fireRate: 13, reloadMs: 3000 },
+        odin: { name: "Odin", category: "Machine gun", magazine: 100, fireRate: 12, reloadMs: 3500 }
+      };
+      const skins = {
+        crimson: { name: "Crimson", color: "#ff4655" },
+        cobalt: { name: "Cobalt", color: "#4b9bff" },
+        ember: { name: "Ember", color: "#ff9d42" },
+        verdant: { name: "Verdant", color: "#8edb72" },
+        ultraviolet: { name: "Ultraviolet", color: "#b58aff" },
+        arctic: { name: "Arctic", color: "#61d8e6" },
+        gold: { name: "Solar", color: "#ffd166" }
       };
       const arena = document.querySelector("#arena");
       const target = document.querySelector("#target");
@@ -369,19 +455,32 @@
       const runNote = document.querySelector("#run-note");
       const modeHint = document.querySelector("#mode-hint");
       const modeButtons = [...document.querySelectorAll(".mode-button")];
+      const weaponList = document.querySelector("#weapon-list");
+      weaponList.innerHTML = Object.entries(weapons).map(([id, gun]) => `
+        <button class="weapon-button" type="button" data-weapon="${id}" aria-pressed="${id === "vandal"}">
+          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true">
+            <path d="M3 13h8l5-4h19l4 4h21v6H42l-5 3H25l-4-3h-8l-3 4H7l1-6H3z"/>
+            <path d="M25 21h9l-3 9h-5zM38 11l4-4h5l-3 6z"/>
+          </svg>
+          <span><span class="weapon-name">${gun.name}</span><span class="weapon-detail">${gun.category} · ${gun.magazine} rounds</span></span>
+        </button>
+      `).join("");
       const weaponButtons = [...document.querySelectorAll(".weapon-button")];
+      const skinList = document.querySelector("#skin-list");
+      skinList.innerHTML = Object.entries(skins).map(([id, finish]) => `
+        <button class="skin-button" type="button" data-skin="${id}" aria-pressed="${id === "crimson"}">
+          <span class="skin-swatch" style="--swatch:${finish.color}" aria-hidden="true"></span>${finish.name}
+        </button>
+      `).join("");
+      const skinButtons = [...document.querySelectorAll(".skin-button")];
+      const mapButtons = [...document.querySelectorAll(".map-button")];
       const reloadButton = document.querySelector("#reload");
       const ammoDisplay = document.querySelector("#ammo");
       const magazineDisplay = document.querySelector("#magazine");
       const hudWeaponDisplay = document.querySelector("#hud-weapon");
-      const weapons = {
-        vandal: { name: "Vandal", magazine: 25, fireRate: 9.75, reloadMs: 2500 },
-        phantom: { name: "Phantom", magazine: 30, fireRate: 11, reloadMs: 2500 },
-        sheriff: { name: "Sheriff", magazine: 6, fireRate: 4, reloadMs: 2250 },
-        operator: { name: "Operator", magazine: 5, fireRate: 0.6, reloadMs: 3700 }
-      };
       let mode = "standard";
       let weapon = "vandal";
+      let skin = "crimson";
       let state = "ready";
       let score = 0;
       let shots = 0;
@@ -417,6 +516,8 @@
         const locked = state === "running";
         modeButtons.forEach((button) => { button.disabled = locked; });
         weaponButtons.forEach((button) => { button.disabled = locked; });
+        skinButtons.forEach((button) => { button.disabled = locked; });
+        mapButtons.forEach((button) => { button.disabled = locked; });
         updateAmmo();
       }
 
@@ -445,13 +546,35 @@
         refreshBest();
       }
 
+      function setSkin(nextSkin) {
+        if (state === "running" || !skins[nextSkin]) return;
+        skin = nextSkin;
+        document.documentElement.style.setProperty("--skin-accent", skins[skin].color);
+        skinButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.skin === skin));
+        });
+      }
+
+      function setMap(nextMap) {
+        if (state === "running") return;
+        arena.dataset.map = nextMap;
+        mapButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.map === nextMap));
+        });
+      }
+
       function moveTarget() {
         const bounds = arena.getBoundingClientRect();
-        const radius = modes[mode].size / 2 + 12;
+        const radius = modes[mode].size / 2 + 22;
         const x = radius + Math.random() * Math.max(0, bounds.width - radius * 2);
         const y = radius + Math.random() * Math.max(0, bounds.height - radius * 2);
         target.style.left = `${x}px`;
         target.style.top = `${y}px`;
+        const botTypes = ["scout", "heavy", "drone"];
+        const botType = botTypes[Math.floor(Math.random() * botTypes.length)];
+        target.dataset.botType = botType;
+        target.setAttribute("aria-label", `${botType} training bot`);
+        target.style.setProperty("--bot-speed", `${0.65 + Math.random() * 0.6}s`);
         targetShownAt = performance.now();
       }
 
@@ -564,11 +687,13 @@
         shoot(true);
       });
       arena.addEventListener("click", (event) => {
-        if (event.target !== target) shoot(false);
+        if (event.target === arena) shoot(false);
       });
       startButton.addEventListener("click", start);
       modeButtons.forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
       weaponButtons.forEach((button) => button.addEventListener("click", () => setWeapon(button.dataset.weapon)));
+      skinButtons.forEach((button) => button.addEventListener("click", () => setSkin(button.dataset.skin)));
+      mapButtons.forEach((button) => button.addEventListener("click", () => setMap(button.dataset.map)));
       reloadButton.addEventListener("click", reload);
       document.addEventListener("keydown", (event) => {
         if (event.code === "KeyR" && !event.repeat) {

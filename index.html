@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <title>VALORANT Aim Lab — Flick Trainer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101113;
+      --panel: #181a1d;
+      --panel-soft: #202226;
+      --line: #303238;
+      --text: #f2f1ef;
+      --muted: #92949b;
+      --red: #ff4655;
+      --red-dark: #d92e40;
+      --green: #b7f36b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 82% 0%, rgb(255 70 85 / 9%), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 38px 0 28px;
+    }
+
+    .topbar, .brand, .stats, .mode-list, .arena-top, .arena-bottom, .footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar { justify-content: space-between; margin-bottom: 44px; }
+    .brand { gap: 12px; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--red);
+      font-size: 15px;
+      clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+    }
+    .eyebrow { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .top-note { color: var(--muted); font-size: 12px; }
+
+    .intro { margin-bottom: 25px; }
+    .intro .eyebrow { color: var(--red); }
+    h1 { margin: 7px 0 5px; font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.055em; }
+    .intro p { margin: 0; color: var(--muted); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      overflow: hidden;
+      margin: 28px 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--line);
+    }
+    .stat { min-height: 81px; padding: 13px 18px; background: var(--panel); }
+    .stat-label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .stat-value { margin-top: 3px; font-size: 24px; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .stat-value small { color: var(--muted); font-size: 12px; font-weight: 550; letter-spacing: 0; }
+
+    .arena-top { justify-content: space-between; gap: 16px; margin: 24px 0 11px; }
+    .mode-list { gap: 5px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+    .mode-button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background .15s, color .15s;
+    }
+    .mode-button:hover { color: var(--text); }
+    .mode-button[aria-pressed="true"] { background: #34363c; color: var(--text); }
+    .mode-button:focus-visible, .start-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .mode-hint { color: var(--muted); font-size: 12px; }
+
+    .loadout { margin: 20px 0 18px; }
+    .loadout-heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
+    .loadout-title { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .loadout-note { color: var(--muted); font-size: 11px; }
+    .weapon-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .weapon-button {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel);
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .weapon-button:hover:not(:disabled) { border-color: #555861; color: var(--text); }
+    .weapon-button[aria-pressed="true"] { border-color: var(--red); background: #241a1d; color: var(--text); }
+    .weapon-button:disabled { cursor: default; opacity: .7; }
+    .weapon-button:focus-visible, .reload-button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .weapon-icon { width: 43px; height: 25px; flex: 0 0 auto; color: #b6b8bf; }
+    .weapon-button[aria-pressed="true"] .weapon-icon { color: var(--red); }
+    .weapon-icon path, .weapon-icon rect, .weapon-icon polygon, .weapon-icon circle { fill: currentColor; }
+    .weapon-name { display: block; color: var(--text); font-size: 12px; font-weight: 800; line-height: 1.25; }
+    .weapon-detail { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+
+    .arena {
+      position: relative;
+      height: min(50vh, 430px);
+      min-height: 280px;
+      overflow: hidden;
+      border: 1px solid #393b42;
+      border-radius: 7px;
+      background-color: #1b1d21;
+      background-image:
+        linear-gradient(rgb(255 255 255 / 2.2%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 2.2%) 1px, transparent 1px),
+        radial-gradient(ellipse at center, #24262b 0%, #1b1d21 74%);
+      background-size: 40px 40px, 40px 40px, auto;
+      cursor: crosshair;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .arena::before, .arena::after {
+      position: absolute;
+      content: "";
+      background: rgb(255 255 255 / 3%);
+      pointer-events: none;
+    }
+    .arena::before { width: 1px; height: 100%; left: 50%; top: 0; }
+    .arena::after { height: 1px; width: 100%; top: 50%; left: 0; }
+
+    .arena-prompt {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      padding: 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .prompt-icon { margin-bottom: 12px; color: var(--red); font-size: 28px; }
+    .prompt-title { font-size: 17px; font-weight: 750; }
+    .prompt-copy { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .target {
+      position: absolute;
+      z-index: 2;
+      display: none;
+      width: var(--target-size);
+      aspect-ratio: 1;
+      padding: 0;
+      transform: translate(-50%, -50%);
+      border: 0;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 5px rgb(255 70 85 / 17%), 0 5px 16px rgb(0 0 0 / 35%);
+      cursor: crosshair;
+      animation: target-in .13s ease-out;
+      touch-action: manipulation;
+    }
+    .target::before, .target::after {
+      position: absolute;
+      content: "";
+      inset: 20%;
+      border: 1.5px solid rgb(255 255 255 / 72%);
+      border-radius: 50%;
+    }
+    .target::after { inset: 39%; background: white; border: 0; }
+    .target:hover { filter: brightness(1.13); }
+    @keyframes target-in { from { opacity: .4; scale: .68; } to { opacity: 1; scale: 1; } }
+
+    .weapon-hud {
+      position: absolute;
+      z-index: 3;
+      right: 16px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border: 1px solid rgb(255 255 255 / 10%);
+      border-radius: 4px;
+      background: rgb(16 17 19 / 78%);
+      color: white;
+      pointer-events: none;
+    }
+    .ammo-count { min-width: 52px; text-align: right; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .ammo-count small { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .weapon-hud-label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .reload-button {
+      padding: 5px 8px;
+      border: 1px solid #494b52;
+      border-radius: 3px;
+      background: #26282d;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .04em;
+      pointer-events: auto;
+    }
+    .reload-button:disabled { opacity: .45; cursor: default; }
+
+    .arena-bottom { justify-content: space-between; gap: 12px; margin-top: 11px; color: var(--muted); font-size: 11px; }
+    .start-button {
+      min-width: 154px;
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--red);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      transition: background .15s, transform .15s;
+    }
+    .start-button:hover { background: var(--red-dark); transform: translateY(-1px); }
+    .start-button:active { transform: translateY(0); }
+    .footer { justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .footer strong { color: #c9cacf; font-weight: 650; }
+    .key { padding: 2px 6px; border: 1px solid #44464d; border-radius: 3px; color: #c9cacf; font-size: 10px; }
+
+    @media (max-width: 620px) {
+      .app { width: min(100% - 26px, 500px); padding-top: 22px; }
+      .topbar { margin-bottom: 32px; }
+      .top-note { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat { min-height: 71px; padding: 11px 13px; }
+      .stat-value { font-size: 21px; }
+      .arena-top { align-items: flex-start; flex-direction: column; }
+      .mode-list { width: 100%; }
+      .mode-button { flex: 1; padding-inline: 5px; }
+      .mode-hint { align-self: flex-end; }
+      .weapon-list { grid-template-columns: repeat(2, 1fr); }
+      .weapon-button { padding: 9px; gap: 8px; }
+      .weapon-icon { width: 36px; }
+      .arena { height: 42vh; min-height: 270px; }
+      .weapon-hud { right: 9px; bottom: 9px; gap: 8px; padding: 6px 8px; }
+      .arena-bottom { align-items: flex-start; flex-direction: column-reverse; }
+      .start-button { width: 100%; }
+      .footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">V</span><span>RANGE / TRAINING</span></div>
+      <span class="top-note">A focused warm-up for your next match</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Precision drills · 01</div>
+      <h1 id="page-title">Flick practice</h1>
+      <p>Acquire the target. Click clean. Build consistency.</p>
+    </section>
+
+    <section class="stats" aria-label="Current run statistics">
+      <div class="stat"><div class="stat-label">Time left</div><div class="stat-value" id="time">30<small>s</small></div></div>
+      <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0000</div></div>
+      <div class="stat"><div class="stat-label">Accuracy</div><div class="stat-value" id="accuracy">—<small>%</small></div></div>
+      <div class="stat"><div class="stat-label">Best · <span id="best-mode">Standard</span></div><div class="stat-value" id="best">0000</div></div>
+    </section>
+
+    <div class="arena-top">
+      <div class="mode-list" role="group" aria-label="Target size">
+        <button class="mode-button" type="button" data-mode="precision" aria-pressed="false">Precision</button>
+        <button class="mode-button" type="button" data-mode="standard" aria-pressed="true">Standard</button>
+        <button class="mode-button" type="button" data-mode="reflex" aria-pressed="false">Reflex</button>
+      </div>
+      <span class="mode-hint" id="mode-hint">Medium targets · 30 seconds</span>
+    </div>
+
+    <section class="loadout" aria-label="Choose a VALORANT weapon">
+      <div class="loadout-heading">
+        <span class="loadout-title">Choose your weapon</span>
+        <span class="loadout-note">Weapon fire rate and magazine size apply</span>
+      </div>
+      <div class="weapon-list" role="group" aria-label="Weapons">
+        <button class="weapon-button" type="button" data-weapon="vandal" aria-pressed="true">
+          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M3 13h8l5-4h19l4 4h21v6H42l-5 3H25l-4-3h-8l-3 4H7l1-6H3z"/><path d="M25 21h9l-3 9h-5zM38 11l4-4h5l-3 6z"/><rect x="14" y="15" width="3" height="2" fill="#181a1d"/></svg>
+          <span><span class="weapon-name">Vandal</span><span class="weapon-detail">Rifle · 25 rounds</span></span>
+        </button>
+        <button class="weapon-button" type="button" data-weapon="phantom" aria-pressed="false">
+          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M3 13h12l4-4h18l5 4h18v6H42l-5 3H24l-4-3h-8l-3 4H7l1-6H3z"/><path d="M24 21h10l-3 9h-5zM42 11h7l3 2h7v4h-9l-4-2z"/><rect x="14" y="15" width="3" height="2" fill="#181a1d"/></svg>
+          <span><span class="weapon-name">Phantom</span><span class="weapon-detail">Rifle · 30 rounds</span></span>
+        </button>
+        <button class="weapon-button" type="button" data-weapon="sheriff" aria-pressed="false">
+          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M7 10h8l3 4h11l3-3h22l2 3h6v5H42l-3 3H27l-3-3h-9l-2 3H9l1-6H7z"/><path d="M16 14l4-3 4 3v5h-8zM27 21h10l-2 9h-7z"/></svg>
+          <span><span class="weapon-name">Sheriff</span><span class="weapon-detail">Sidearm · 6 rounds</span></span>
+        </button>
+        <button class="weapon-button" type="button" data-weapon="operator" aria-pressed="false">
+          <svg class="weapon-icon" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 14h10l3-3h10l4 2h31v5H39l-4 3H25l-4-3h-8l-4 4H6l2-6H2z"/><path d="M14 11V7h18v5h-4V9H17v4zM25 21h10l-3 9h-5z"/><circle cx="23" cy="15" r="3" fill="#181a1d"/></svg>
+          <span><span class="weapon-name">Operator</span><span class="weapon-detail">Sniper · 5 rounds</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="arena" id="arena" aria-label="Aim training area">
+      <div class="arena-prompt" id="prompt">
+        <div class="prompt-icon" aria-hidden="true">◎</div>
+        <div class="prompt-title">Ready when you are</div>
+        <div class="prompt-copy">Press start, then click each target as quickly as you can.</div>
+      </div>
+      <button class="target" id="target" type="button" aria-label="Aim target"></button>
+      <div class="weapon-hud" aria-label="Ammunition">
+        <span><span class="weapon-hud-label" id="hud-weapon">Vandal</span><br><span class="weapon-hud-label">Ammo</span></span>
+        <span class="ammo-count"><span id="ammo">25</span><small> / <span id="magazine">25</span></small></span>
+        <button class="reload-button" id="reload" type="button" aria-label="Reload (R)" disabled>RELOAD <span class="key">R</span></button>
+      </div>
+    </section>
+
+    <div class="arena-bottom">
+      <span id="run-note">30-second drill · Click anywhere in the range to take a shot</span>
+      <button class="start-button" id="start" type="button">Start training</button>
+    </div>
+
+    <footer class="footer">
+      <span><strong>Train your mechanics, not your settings.</strong> Results are saved on this device. Fan-made, not affiliated with Riot Games.</span>
+      <span><span class="key">SPACE</span> start / restart</span>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const duration = 30;
+      const modes = {
+        precision: { size: 28, label: "Precision", hint: "Small targets" },
+        standard: { size: 42, label: "Standard", hint: "Medium targets" },
+        reflex: { size: 58, label: "Reflex", hint: "Large targets" }
+      };
+      const arena = document.querySelector("#arena");
+      const target = document.querySelector("#target");
+      const prompt = document.querySelector("#prompt");
+      const startButton = document.querySelector("#start");
+      const timeDisplay = document.querySelector("#time");
+      const scoreDisplay = document.querySelector("#score");
+      const accuracyDisplay = document.querySelector("#accuracy");
+      const bestDisplay = document.querySelector("#best");
+      const bestModeDisplay = document.querySelector("#best-mode");
+      const runNote = document.querySelector("#run-note");
+      const modeHint = document.querySelector("#mode-hint");
+      const modeButtons = [...document.querySelectorAll(".mode-button")];
+      const weaponButtons = [...document.querySelectorAll(".weapon-button")];
+      const reloadButton = document.querySelector("#reload");
+      const ammoDisplay = document.querySelector("#ammo");
+      const magazineDisplay = document.querySelector("#magazine");
+      const hudWeaponDisplay = document.querySelector("#hud-weapon");
+      const weapons = {
+        vandal: { name: "Vandal", magazine: 25, fireRate: 9.75, reloadMs: 2500 },
+        phantom: { name: "Phantom", magazine: 30, fireRate: 11, reloadMs: 2500 },
+        sheriff: { name: "Sheriff", magazine: 6, fireRate: 4, reloadMs: 2250 },
+        operator: { name: "Operator", magazine: 5, fireRate: 0.6, reloadMs: 3700 }
+      };
+      let mode = "standard";
+      let weapon = "vandal";
+      let state = "ready";
+      let score = 0;
+      let shots = 0;
+      let hits = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let endAt = 0;
+      let timerId = 0;
+      let reloadTimerId = 0;
+      let targetShownAt = 0;
+      let reactionTotal = 0;
+      let ammo = weapons[weapon].magazine;
+      let nextShotAt = 0;
+      let reloading = false;
+
+      const bestKey = (difficulty, weaponName) => `range-flick-best-${difficulty}-${weaponName}`;
+      const formattedScore = (value) => String(value).padStart(4, "0");
+
+      function refreshBest() {
+        bestDisplay.textContent = formattedScore(Number(localStorage.getItem(bestKey(mode, weapon))) || 0);
+        bestModeDisplay.textContent = `${weapons[weapon].name} · ${modes[mode].label}`;
+      }
+
+      function updateAmmo() {
+        ammoDisplay.textContent = ammo;
+        magazineDisplay.textContent = weapons[weapon].magazine;
+        hudWeaponDisplay.textContent = weapons[weapon].name;
+        reloadButton.disabled = state !== "running" || reloading || ammo === weapons[weapon].magazine;
+        reloadButton.innerHTML = reloading ? "RELOADING…" : 'RELOAD <span class="key">R</span>';
+      }
+
+      function updateControls() {
+        const locked = state === "running";
+        modeButtons.forEach((button) => { button.disabled = locked; });
+        weaponButtons.forEach((button) => { button.disabled = locked; });
+        updateAmmo();
+      }
+
+      function updateAccuracy() {
+        accuracyDisplay.innerHTML = `${shots ? Math.round((hits / shots) * 100) : "—"}<small>%</small>`;
+      }
+
+      function setMode(nextMode) {
+        if (state === "running" || !modes[nextMode]) return;
+        mode = nextMode;
+        modeButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+        });
+        modeHint.textContent = `${modes[mode].hint} · ${duration} seconds`;
+        refreshBest();
+      }
+
+      function setWeapon(nextWeapon) {
+        if (state === "running" || !weapons[nextWeapon]) return;
+        weapon = nextWeapon;
+        weaponButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.weapon === weapon));
+        });
+        ammo = weapons[weapon].magazine;
+        updateAmmo();
+        refreshBest();
+      }
+
+      function moveTarget() {
+        const bounds = arena.getBoundingClientRect();
+        const radius = modes[mode].size / 2 + 12;
+        const x = radius + Math.random() * Math.max(0, bounds.width - radius * 2);
+        const y = radius + Math.random() * Math.max(0, bounds.height - radius * 2);
+        target.style.left = `${x}px`;
+        target.style.top = `${y}px`;
+        targetShownAt = performance.now();
+      }
+
+      function showResult() {
+        const average = hits ? Math.round(reactionTotal / hits) : 0;
+        prompt.innerHTML = `
+          <div class="prompt-icon" aria-hidden="true">✦</div>
+          <div class="prompt-title">Drill complete</div>
+          <div class="prompt-copy">${hits} hits · ${accuracyDisplay.textContent.replace("%", "")}% accuracy · ${average} ms avg. reaction</div>
+        `;
+        prompt.hidden = false;
+        target.style.display = "none";
+        startButton.textContent = "Train again";
+        runNote.textContent = `Best streak: ${bestStreak} · ${shots - hits} missed shots`;
+        state = "finished";
+      }
+
+      function finish() {
+        window.clearInterval(timerId);
+        window.clearTimeout(reloadTimerId);
+        reloading = false;
+        timeDisplay.innerHTML = `00<small>s</small>`;
+        updateAccuracy();
+        const previousBest = Number(localStorage.getItem(bestKey(mode, weapon))) || 0;
+        if (score > previousBest) {
+          localStorage.setItem(bestKey(mode, weapon), String(score));
+          refreshBest();
+        }
+        updateControls();
+        showResult();
+      }
+
+      function tick() {
+        const remaining = Math.max(0, (endAt - Date.now()) / 1000);
+        timeDisplay.innerHTML = `${String(Math.ceil(remaining)).padStart(2, "0")}<small>s</small>`;
+        if (remaining <= 0) finish();
+      }
+
+      function start() {
+        window.clearInterval(timerId);
+        score = 0;
+        shots = 0;
+        hits = 0;
+        streak = 0;
+        bestStreak = 0;
+        reactionTotal = 0;
+        ammo = weapons[weapon].magazine;
+        nextShotAt = 0;
+        reloading = false;
+        window.clearTimeout(reloadTimerId);
+        scoreDisplay.textContent = formattedScore(score);
+        timeDisplay.innerHTML = `${duration}<small>s</small>`;
+        updateAccuracy();
+        prompt.hidden = true;
+        target.style.setProperty("--target-size", `${modes[mode].size}px`);
+        target.style.display = "block";
+        moveTarget();
+        state = "running";
+        updateControls();
+        endAt = Date.now() + duration * 1000;
+        startButton.textContent = "Restart drill";
+        runNote.textContent = "Click the targets · Press R to reload · Misses reset your streak";
+        timerId = window.setInterval(tick, 100);
+      }
+
+      function reload() {
+        if (state !== "running" || reloading || ammo === weapons[weapon].magazine) return;
+        reloading = true;
+        updateAmmo();
+        runNote.textContent = `Reloading ${weapons[weapon].name}…`;
+        reloadTimerId = window.setTimeout(() => {
+          if (state !== "running") return;
+          ammo = weapons[weapon].magazine;
+          reloading = false;
+          updateAmmo();
+          runNote.textContent = "Magazine loaded · Keep your aim steady";
+        }, weapons[weapon].reloadMs);
+      }
+
+      function shoot(hit) {
+        if (state !== "running") return;
+        if (reloading || Date.now() < nextShotAt) return;
+        if (ammo === 0) {
+          runNote.textContent = "Magazine empty · Press R to reload";
+          return;
+        }
+        ammo--;
+        nextShotAt = Date.now() + 1000 / weapons[weapon].fireRate;
+        updateAmmo();
+        shots++;
+        if (hit) {
+          hits++;
+          streak++;
+          bestStreak = Math.max(bestStreak, streak);
+          const reaction = performance.now() - targetShownAt;
+          reactionTotal += reaction;
+          score += 100 + Math.max(0, Math.round(100 - reaction / 10));
+          scoreDisplay.textContent = formattedScore(score);
+          target.style.display = "none";
+          moveTarget();
+          target.style.display = "block";
+        } else {
+          streak = 0;
+        }
+        updateAccuracy();
+      }
+
+      target.addEventListener("click", (event) => {
+        event.stopPropagation();
+        shoot(true);
+      });
+      arena.addEventListener("click", (event) => {
+        if (event.target !== target) shoot(false);
+      });
+      startButton.addEventListener("click", start);
+      modeButtons.forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
+      weaponButtons.forEach((button) => button.addEventListener("click", () => setWeapon(button.dataset.weapon)));
+      reloadButton.addEventListener("click", reload);
+      document.addEventListener("keydown", (event) => {
+        if (event.code === "KeyR" && !event.repeat) {
+          event.preventDefault();
+          reload();
+        }
+        if (event.code === "Space" && !event.repeat && !["BUTTON", "INPUT"].includes(document.activeElement.tagName)) {
+          event.preventDefault();
+          start();
+        }
+      });
+
+      refreshBest();
+      updateAmmo();
+    })();
+  </script>
+</body>
+</html>
